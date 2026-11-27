@@ -1,0 +1,23 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and generated output
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary files and logs
+*.tmp
+*.bak
+*.log
+*.err
+*.out
