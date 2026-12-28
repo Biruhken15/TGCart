@@ -25,3 +25,4 @@ backups/
 *.sql
 *.sql.gz
 *.log
+nginx/certs/*.key
