@@ -21,3 +21,7 @@ venv/
 *.log
 *.err
 *.out
+backups/
+*.sql
+*.sql.gz
+*.log
