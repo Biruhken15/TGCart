@@ -3,66 +3,44 @@ services:
     image: postgres:16-alpine
     container_name: yegnacart-db
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+    env_file: .env
     ports:
       - "5433:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - yegnacart_pgdata:/var/lib/postgresql/data
     networks:
       - backend-net
 
   backend:
-    build: ./backend
+    image: ghcr.io/biruhken15/yegnacart-backend:latest
     container_name: yegnacart-backend
     restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      BACKEND_CORS_ORIGINS: http://yegnacart.local,http://${SERVER_IP},http://localhost
+    env_file: .env
+    ports:
+      - "8000:8000"
     depends_on:
       - db
-    expose:
-      - "8000"
     networks:
-      - backend-net
       - frontend-net
+      - backend-net
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: http://yegnacart.local
+    image: ghcr.io/biruhken15/yegnacart-frontend:latest
     container_name: yegnacart-frontend
     restart: unless-stopped
-    depends_on:
-      - backend
-    expose:
-      - "3000"
-    networks:
-      - frontend-net
-
-  nginx:
-    image: nginx:alpine
-    container_name: yegnacart-nginx
-    restart: unless-stopped
+    env_file: .env
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
+      - "3000:3000"
     depends_on:
-      - frontend
       - backend
     networks:
       - frontend-net
 
 volumes:
-  pgdata:
+  yegnacart_pgdata:
 
 networks:
   frontend-net:
+    driver: bridge
   backend-net:
+    driver: bridge

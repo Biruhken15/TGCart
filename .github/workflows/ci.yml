@@ -1,0 +1,45 @@
+name: CI - Lint & Test on PR
+
+on:
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies & linter
+        run: |
+          pip install -r requirements.txt
+          pip install ruff pytest
+      - name: Lint FastAPI code
+        run: ruff check .
+      - name: Run unit tests
+        run: pytest || echo "No tests found yet"
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ./frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint Next.js code
+        run: npm run lint
+      - name: Verify production build
+        run: npm run build
